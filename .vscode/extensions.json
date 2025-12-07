@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "reditorsupport.r",
+    "ikuyadeu.r",
+    "rstudio.r-pack",
+    "quarto.quarto-vscode",
+    "ms-python.python",
+    "ms-toolsai.jupyter",
+    "github.vscode-pull-request-github"
+  ]
+}

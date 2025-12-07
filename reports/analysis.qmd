@@ -1,0 +1,42 @@
+---
+title: "Evangelische Kirche Analyse"
+author: "Projektteam"
+format:
+  html:
+    toc: true
+    code-fold: true
+params:
+  models: null
+  diagnostics: null
+---
+
+```{r setup}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## Überblick
+
+Dieses Dokument präsentiert zentrale Ergebnisse zur Mitgliedschafts- und Aktivitätsentwicklung der evangelischen Kirche in Deutschland.
+
+## Modellzusammenfassung
+
+```{r models}
+if (!is.null(params$models$logistic)) {
+  params$models$logistic |>
+    dplyr::mutate(estimate = exp(estimate)) |>
+    tidyr::replace_na(list(conf.low = NA, conf.high = NA)) |>
+    knitr::kable(digits = 3)
+} else {
+  cat("Noch keine Modellresultate berechnet.")
+}
+```
+
+## Diagnostik
+
+```{r diagnostics}
+if (!is.null(params$diagnostics)) {
+  str(params$diagnostics)
+} else {
+  cat("Noch keine Diagnostik verfügbar.")
+}
+```

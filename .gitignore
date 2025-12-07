@@ -1,0 +1,35 @@
+# R project ignores
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+.Rprofile
+.Rbuildignore
+
+# renv cache and lock artifacts
+renv/library/
+renv/python/
+renv/staging/
+
+# Targets
+*_targets*/
+.Rproj
+
+# VS Code
+.vscode/*.log
+.vscode/settings.json
+
+# Data
+/data/raw/
+/data/processed/
+/data/metadata/
+
+# Credentials and tokens
+/config/*.yml
+/config/*.yaml
+/config/*.json
+
+# Misc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,74 @@
+---
+title: "01 Datenüberblick"
+author: "Projektteam"
+format:
+  html:
+    toc: true
+---
+
+```{r setup}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+library(tidyverse)
+```
+
+## Ziele
+
+- Überblick über verfügbare Evangelische-Kirche-Datenquellen gewinnen.
+- Erste Deskriptivstatistiken zu Kirchenaustritten und religiöser Praxis darstellen.
+
+## Daten laden
+
+```{r load-data}
+ekd <- targets::tar_read(ekd_clean)
+ess <- targets::tar_read(ess_clean)
+```
+
+## Kirchenaustritte nach Jahr
+
+```{r austritte-year}
+if (!is.null(ekd)) {
+  ekd |>
+    count(jahr, wt = austritte, name = "austritte") |>
+    ggplot(aes(jahr, austritte)) +
+    geom_line(color = "steelblue") +
+    geom_point(color = "steelblue") +
+    labs(
+      title = "Evangelische Kirchenaustritte",
+      subtitle = "Summe nach Jahr",
+      x = "Jahr",
+      y = "Austritte"
+    )
+} else {
+  ggplot() +
+    geom_blank() +
+    labs(title = "Noch keine EKD-Daten geladen")
+}
+```
+
+## Gottesdienstpraxis nach Kohorte
+
+```{r ess-attendance}
+if (!is.null(ess)) {
+  ess |>
+    filter(!is.na(attend)) |>
+    mutate(
+      attend = factor(attend, ordered = TRUE),
+      cohort = cut(birth, breaks = c(1900, 1945, 1965, 1985, 2005), right = FALSE)
+    ) |>
+    group_by(cohort, attend) |>
+    summarise(share = n() / nrow(ess), .groups = "drop") |>
+    ggplot(aes(attend, share, fill = cohort)) +
+    geom_col(position = "dodge") +
+    scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
+    labs(
+      title = "Gottesdienstpraxis nach Geburtskohorte",
+      x = "Besuchshäufigkeit",
+      y = "Anteil"
+    ) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+} else {
+  ggplot() +
+    geom_blank() +
+    labs(title = "Noch keine ESS-Daten geladen")
+}
+```
