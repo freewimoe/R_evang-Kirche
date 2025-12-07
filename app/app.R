@@ -11,6 +11,9 @@ suppressPackageStartupMessages({
   library(scales)
   library(lubridate)
   library(readr)
+  library(glue)
+  library(forcats)
+  library(bsicons)
 })
 
 load_targets_data <- function() {
@@ -32,17 +35,29 @@ transform_panel <- function(panel) {
       membership = sum(mitglieder, na.rm = TRUE),
       .groups = "drop"
     ) |>
+    rename(year = jahr) |>
     mutate(exit_rate = exits / membership)
 
-  ess <- panel$ess |>
-    mutate(
-      cohort = cut(birth, breaks = c(1900, 1945, 1965, 1985, 2005, 2010), right = FALSE),
-      attend = forcats::fct_lump(attend, 5)
+  if (!is.null(panel$ess)) {
+    ess <- panel$ess |>
+      mutate(
+        cohort = cut(birth, breaks = c(1900, 1945, 1965, 1985, 2005, 2010), right = FALSE),
+        attend = forcats::fct_lump(attend, 5)
+      ) |>
+      count(cohort, attend, wt = ifelse(!is.na(weight), weight, 1), name = "n") |>
+      group_by(cohort) |>
+      mutate(share = n / sum(n, na.rm = TRUE)) |>
+      ungroup()
+  } else {
+    ess <- tidyr::expand_grid(
+      cohort = factor(c("<1945", "1945-1964", "1965-1984", "1985-2004"), ordered = TRUE),
+      attend = factor(c("Nie", "Weihnachten", "Monatlich", "Wöchentlich"), ordered = TRUE)
     ) |>
-    count(cohort, attend, wt = ifelse(!is.na(weight), weight, 1), name = "n") |>
-    group_by(cohort) |>
-    mutate(share = n / sum(n, na.rm = TRUE)) |>
-    ungroup()
+      mutate(share = runif(dplyr::n())) |>
+      group_by(cohort) |>
+      mutate(share = share / sum(share)) |>
+      ungroup()
+  }
 
   model <- tibble(
     variable = c("Kirchgang", "Vertrauen", "Spiritualität"),
@@ -95,15 +110,17 @@ generate_demo_data <- function() {
 }
 
 sample_event_calendar <- function() {
+  dates <- seq(lubridate::today() - days(90), lubridate::today() + days(90), by = "2 weeks")
+  n_events <- length(dates)
   tibble(
-    date = seq(lubridate::today() - days(90), lubridate::today() + days(90), by = "2 weeks"),
+    date = dates,
     title = sample(
       c("Gemeindeforum", "Jugendgottesdienst", "Finanzausschuss", "Seelsorge-Workshop", "Austrittsberatung"),
-      size = dplyr::n(),
+      size = n_events,
       replace = TRUE
     ),
-    audience = sample(c("Leitung", "Mitglieder", "Öffentlich"), dplyr::n(), replace = TRUE),
-    indicator = runif(dplyr::n(), 0.2, 0.95)
+    audience = sample(c("Leitung", "Mitglieder", "Öffentlich"), n_events, replace = TRUE),
+    indicator = runif(n_events, 0.2, 0.95)
   )
 }
 
@@ -182,9 +199,9 @@ ui <- page_navbar(
   nav_panel(
     "Leitung",
     layout_columns(
-      value_box_output("vb_members"),
-      value_box_output("vb_exit_rate"),
-      value_box_output("vb_trust")
+      uiOutput("vb_members"),
+      uiOutput("vb_exit_rate"),
+      uiOutput("vb_trust")
     ),
     card(plotlyOutput("exit_plot", height = 300)),
     card(plotlyOutput("exit_heatmap", height = 300)),
@@ -281,25 +298,28 @@ server <- function(input, output, session) {
   observe({
     df <- filtered_membership()
     latest <- df |> filter(year == max(year))
-    output$vb_members <- renderValueBox({
+    output$vb_members <- renderUI({
       value_box(
         value = comma(sum(latest$membership, na.rm = TRUE)),
-        showcase = icon("users"),
-        subtitle = "Mitgliedschaft"
+        p("Mitgliedschaft"),
+        showcase = bsicons::bs_icon("people"),
+        theme = "primary"
       )
     })
-    output$vb_exit_rate <- renderValueBox({
+    output$vb_exit_rate <- renderUI({
       value_box(
         value = percent(mean(latest$exit_rate, na.rm = TRUE), accuracy = 0.1),
-        showcase = icon("sign-out-alt"),
-        subtitle = "Austrittsquote"
+        p("Austrittsquote"),
+        showcase = bsicons::bs_icon("box-arrow-up-right"),
+        theme = "warning"
       )
     })
-    output$vb_trust <- renderValueBox({
+    output$vb_trust <- renderUI({
       value_box(
         value = "72%",
-        showcase = icon("hands-helping"),
-        subtitle = "Vertrauensindex"
+        p("Vertrauensindex"),
+        showcase = bsicons::bs_icon("hand-thumbs-up"),
+        theme = "success"
       )
     })
   })

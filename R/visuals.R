@@ -7,8 +7,7 @@ render_report <- function(models, diagnostics) {
     execute_params = list(
       models = models,
       diagnostics = diagnostics
-    ),
-    output_dir = "reports"
+    )
   )
   "reports/analysis.html"
 }

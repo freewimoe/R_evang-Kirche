@@ -11,8 +11,8 @@ suppressPackageStartupMessages({
   library(scales)
   library(arrow)
   library(sf)
-  library(essurvey)
-  library(evs)
+
+
   library(labelled)
   library(targets)
   library(tarchetypes)
