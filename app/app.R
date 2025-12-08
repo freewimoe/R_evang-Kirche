@@ -76,7 +76,7 @@ transform_panel <- function(panel) {
 
 generate_demo_data <- function() {
   years <- 2010:2024
-  regions <- c("Deutschland", "Bayern", "Berlin", "Nordkirche", "Rheinland")
+  regions <- c("Deutschland", "Bayern", "Berlin", "Nordkirche", "Rheinland", "Baden", "Württemberg")
 
   membership <- tidyr::expand_grid(year = years, region = regions) |>
     mutate(

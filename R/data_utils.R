@@ -14,10 +14,10 @@ download_ekd <- function(cfg) {
 clean_ekd <- function(path) {
   if (fs::file_size(path) == 0) {
     return(tibble::tibble(
-      region = c("Deutschland", "Bayern", "Berlin"),
-      jahr = c(2020, 2020, 2020),
-      austritte = c(1000, 200, 100),
-      mitglieder = c(100000, 20000, 10000)
+      region = c("Deutschland", "Bayern", "Berlin", "Baden", "Württemberg"),
+      jahr = c(2020, 2020, 2020, 2020, 2020),
+      austritte = c(1000, 200, 100, 150, 180),
+      mitglieder = c(100000, 20000, 10000, 15000, 18000)
     ))
   }
   readxl::read_excel(path) |>

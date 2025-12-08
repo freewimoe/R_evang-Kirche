@@ -18,6 +18,10 @@ renv/staging/
 
 # VS Code
 .vscode/*.log
+
+# Documentation
+project_history_log.md
+production.md
 .vscode/settings.json
 
 # Data
